@@ -1,0 +1,229 @@
+/*!
+ * Design & Stack Lens Pro - inspector.css
+ * Injected with chrome.scripting.insertCSS() only while the extension is active.
+ * All rules are namespaced (.dsl-*) and hardened with !important so aggressive
+ * page stylesheets cannot break the overlay.
+ */
+
+:root {
+  --dsl-accent: #7c5cff;
+  --dsl-accent-2: #22d3ee;
+  --dsl-ink: #0b1020;
+  --dsl-panel: rgba(12, 16, 30, 0.94);
+  --dsl-line: rgba(124, 92, 255, 0.45);
+  --dsl-text: #eef2ff;
+  --dsl-dim: #9aa6c4;
+}
+
+html.dsl-inspecting,
+html.dsl-inspecting body,
+html.dsl-inspecting body * {
+  cursor: crosshair !important;
+}
+
+/* ---------------- highlight box ---------------- */
+.dsl-box {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 2147483646 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+  border: 2px solid var(--dsl-accent) !important;
+  background: rgba(124, 92, 255, 0.14) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset,
+              0 0 18px rgba(124, 92, 255, 0.45) !important;
+  border-radius: 2px !important;
+  opacity: 0;
+  display: none;
+  transition: transform 60ms linear, opacity 110ms ease !important;
+  will-change: transform;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ---------------- floating card ---------------- */
+.dsl-tip {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  width: max-content !important;
+  max-width: 320px !important;
+  min-width: 210px !important;
+  padding: 10px 11px 9px !important;
+  border-radius: 12px !important;
+  background: var(--dsl-panel) !important;
+  border: 1px solid var(--dsl-line) !important;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+  color: var(--dsl-text) !important;
+  font: 500 11.5px/1.5 ui-sans-serif, system-ui, "Segoe UI", Tahoma, Arial, sans-serif !important;
+  direction: ltr !important;
+  text-align: left !important;
+  backdrop-filter: blur(10px) saturate(140%);
+  opacity: 0;
+  display: none;
+  transition: opacity 110ms ease !important;
+  letter-spacing: 0 !important;
+  margin: 0 !important;
+}
+
+.dsl-tip * {
+  box-sizing: border-box !important;
+  font-family: inherit !important;
+  color: inherit !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+.dsl-tip-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-bottom: 7px !important;
+  margin-bottom: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+.dsl-tip-head code {
+  font: 600 11.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  color: #c7b8ff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 200px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.dsl-tip .dsl-dim {
+  font-size: 10.5px !important;
+  color: var(--dsl-dim) !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.dsl-tip-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 2px 0 !important;
+}
+
+.dsl-tip .dsl-k {
+  color: var(--dsl-dim) !important;
+  font-size: 10.5px !important;
+  flex: 0 0 auto !important;
+}
+
+.dsl-tip .dsl-v {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 210px !important;
+}
+
+.dsl-tip .dsl-chip {
+  display: inline-block !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 3px !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  flex: 0 0 auto !important;
+}
+
+.dsl-tip .dsl-grade {
+  font-size: 9.5px !important;
+  padding: 1px 5px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+}
+
+.dsl-tip .dsl-grade.ok { background: rgba(34, 197, 94, 0.18) !important; color: #4ade80 !important; }
+.dsl-tip .dsl-grade.mid { background: rgba(245, 158, 11, 0.18) !important; color: #fbbf24 !important; }
+.dsl-tip .dsl-grade.bad { background: rgba(239, 68, 68, 0.18) !important; color: #f87171 !important; }
+
+.dsl-tip-foot {
+  margin-top: 7px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+  font-size: 10px !important;
+  color: var(--dsl-dim) !important;
+  text-align: center !important;
+}
+
+/* ---------------- bottom hint pill ---------------- */
+.dsl-hint {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 18px !important;
+  transform: translate(-50%, 24px) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 16px !important;
+  border-radius: 999px !important;
+  background: var(--dsl-panel) !important;
+  border: 1px solid var(--dsl-line) !important;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4) !important;
+  color: var(--dsl-text) !important;
+  font: 500 12px/1.4 ui-sans-serif, system-ui, "Segoe UI", Tahoma, Arial, sans-serif !important;
+  direction: rtl !important;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease !important;
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+.dsl-hint.dsl-show {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+.dsl-hint b {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+.dsl-hint span {
+  color: var(--dsl-dim) !important;
+  font-size: 11px !important;
+}
+
+/* ---------------- toast ---------------- */
+.dsl-toast {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 70px !important;
+  transform: translate(-50%, 14px) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  padding: 9px 16px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #16a34a, #0d9488) !important;
+  color: #fff !important;
+  font: 600 12px/1.4 ui-sans-serif, system-ui, "Segoe UI", Tahoma, Arial, sans-serif !important;
+  direction: rtl !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease !important;
+  max-width: 80vw !important;
+}
+
+.dsl-toast.dsl-warn {
+  background: linear-gradient(135deg, #dc2626, #b91c1c) !important;
+}
+
+.dsl-toast.dsl-show {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معاينة — Design &amp; Stack Lens Pro</title>
+  <base href="./design-stack-lens-pro/">
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    html { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(900px 500px at 50% 0%, #161b2e, #05070d 70%); }
+    body { border-radius: 16px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08); }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="6.2"></circle>
+          <path d="M15.4 15.4 21 21"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Design &amp; Stack Lens <span>Pro</span></h1>
+        <p>تحليل الهوية البصرية والحزمة التقنية</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- =========================== PAGE BAR =========================== -->
+  <div class="pagebar">
+    <div class="favicon-wrap">
+      <img id="favicon" alt="" src="icons/icon32.png">
+    </div>
+    <div class="page-meta">
+      <div class="page-title" id="pageTitle">جارٍ قراءة الصفحة…</div>
+      <div class="page-host" id="pageHost">—</div>
+    </div>
+    <button id="rescanBtn" class="icon-btn small" title="إعادة التحليل" aria-label="إعادة التحليل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
+        <path d="M21 3.5V9h-5.5"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============================= TABS ============================= -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="stack" role="tab">
+      <span class="tab-ico">◈</span><span>التقنيات</span>
+      <em class="tab-badge" id="badgeStack">0</em>
+    </button>
+    <button class="tab" data-tab="colors" role="tab">
+      <span class="tab-ico">◐</span><span>الألوان</span>
+      <em class="tab-badge" id="badgeColors">0</em>
+    </button>
+    <button class="tab" data-tab="type" role="tab">
+      <span class="tab-ico">Aa</span><span>الخطوط</span>
+    </button>
+    <button class="tab" data-tab="inspect" role="tab">
+      <span class="tab-ico">✛</span><span>الفحص</span>
+    </button>
+  </nav>
+
+  <!-- ============================= MAIN ============================= -->
+  <main id="main">
+
+    <!-- ------------------------- loading ------------------------- -->
+    <div id="loading" class="state">
+      <div class="spinner"></div>
+      <p class="state-title">جارٍ فحص الصفحة…</p>
+      <p class="state-sub">قراءة الأنماط المحسوبة، الألوان، الخطوط، وبصمات المكتبات</p>
+    </div>
+
+    <!-- -------------------------- error -------------------------- -->
+    <div id="error" class="state hidden">
+      <div class="state-emoji">⚠️</div>
+      <p class="state-title" id="errorTitle">تعذّر تحليل هذه الصفحة</p>
+      <p class="state-sub" id="errorMsg"></p>
+      <button id="retryBtn" class="btn ghost small-btn">إعادة المحاولة</button>
+    </div>
+
+    <!-- ========================= STACK ========================= -->
+    <section id="panel-stack" class="panel active">
+      <div class="summary" id="stackSummary"></div>
+      <div id="techList" class="tech-list"></div>
+      <div id="techEmpty" class="empty hidden">
+        <span>لا توجد بصمات تقنية واضحة</span>
+        <small>قد يكون الموقع مبنياً بـ HTML/CSS خالص أو محمياً عبر Proxy.</small>
+      </div>
+      <div class="hint-box">
+        <b>كيف يعمل الكشف؟</b>
+        <span>يفحص المحرك كائنات <code>window</code> العالمية في سياق الصفحة الرئيسي، روابط السكربتات، وسوم <code>meta</code>، وأنماط الكلاسات.</span>
+      </div>
+    </section>
+
+    <!-- ========================= COLORS ========================= -->
+    <section id="panel-colors" class="panel">
+      <div class="card contrast-card" id="contrastCard"></div>
+
+      <div class="section-head">
+        <h2>لوحة الألوان الذكية</h2>
+        <span class="muted" id="paletteMeta"></span>
+      </div>
+      <div id="paletteGrid" class="palette-grid"></div>
+
+      <div class="section-head">
+        <h2>تصدير فوري</h2>
+      </div>
+      <div class="btn-row">
+        <button id="exportCss" class="btn primary">
+          <span>⬇</span> CSS Variables
+        </button>
+        <button id="exportTailwind" class="btn">
+          <span>⬇</span> Tailwind Config
+        </button>
+      </div>
+      <p class="micro">يُصدَّر ملف جاهز للاستخدام بناءً على الألوان والخطوط والحواف المكتشفة فعلياً.</p>
+    </section>
+
+    <!-- ======================== TYPOGRAPHY ====================== -->
+    <section id="panel-type" class="panel">
+      <div class="section-head">
+        <h2>الخطوط المحمّلة فعلياً</h2>
+        <span class="muted" id="fontsMeta"></span>
+      </div>
+      <div id="fontFamilies" class="chip-wrap"></div>
+
+      <div class="section-head">
+        <h2>سلم العناوين</h2>
+      </div>
+      <div id="typeScale" class="scale-list"></div>
+
+      <div class="section-head">
+        <h2>بصمة التخطيط</h2>
+      </div>
+      <div id="layoutFingerprint" class="fingerprint"></div>
+    </section>
+
+    <!-- ========================= INSPECT ======================== -->
+    <section id="panel-inspect" class="panel">
+      <div class="inspect-hero">
+        <div class="inspect-hero-top">
+          <div>
+            <h2>الفحص التفاعلي المباشر</h2>
+            <p>مرّر الماوس فوق أي عنصر داخل الصفحة لرؤية أبعاده وألوانه وخطه، وانقر لنسخ CSS.</p>
+          </div>
+        </div>
+        <button id="inspectToggle" class="btn primary wide" data-state="off">
+          <span class="dot-live"></span>
+          <span id="inspectLabel">تفعيل الفحص بالماوس</span>
+        </button>
+        <p class="micro center" id="inspectState">الحالة: متوقف</p>
+      </div>
+
+      <div class="steps">
+        <div class="step"><i>1</i><div><b>فعّل الوضع</b><span>يُحقن الـ overlay فوراً في الصفحة الحالية.</span></div></div>
+        <div class="step"><i>2</i><div><b>حرّك الماوس</b><span>إطار ملوّن + بطاقة تعرض المقاس، اللون، الخط، ونسبة التباين.</span></div></div>
+        <div class="step"><i>3</i><div><b>انقر للنسخ</b><span>تُنسخ خصائص CSS للعنصر إلى الحافظة مباشرة.</span></div></div>
+        <div class="step"><i>4</i><div><b>ESC للخروج</b><span>أو أوقفه من نفس الزر دون إعادة تحميل الصفحة.</span></div></div>
+      </div>
+
+      <div class="section-head">
+        <h2>أدوات مساعدة</h2>
+      </div>
+      <div class="btn-row">
+        <button id="copyReport" class="btn">نسخ التقرير JSON</button>
+        <button id="copyCss" class="btn ghost">نسخ CSS للعنصر الأخير</button>
+      </div>
+      <p class="micro" id="lastInspect">لم يتم فحص أي عنصر بعد.</p>
+    </section>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="pulse" id="statusDot"></span>
+      <span id="statusText">جاهز</span>
+    </div>
+    <div class="status-right" id="statusMeta">v1.0.0</div>
+  </footer>
+
+  <div id="toast" class="popup-toast"></div>
+
+  <script>
+  /* ===== PREVIEW MOCK: simulates the extension APIs with demo data ===== */
+  window.__DSLENS_PREVIEW__ = true;
+  const PREVIEW_DATA = {
+ "ok": true,
+ "version": "1.0.0",
+ "generatedAt": "2026-01-01T00:00:00.000Z",
+ "page": {
+  "url": "https://demo-store.example/ar",
+  "host": "demo-store.example",
+  "title": "متجر نون — أزياء وإلكترونيات",
+  "description": "متجر تجريبي",
+  "lang": "ar",
+  "dir": "rtl",
+  "themeColor": "#0B1020",
+  "h1": "تشكيلة الموسم الجديدة",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "docHeight": 6820,
+  "images": 84,
+  "links": 132,
+  "forms": 3,
+  "buttons": 41,
+  "words": 1240
+ },
+ "tech": [
+  {
+   "id": "tailwind",
+   "name": "Tailwind CSS",
+   "category": "ui",
+   "color": "#38bdf8",
+   "confidence": 99,
+   "version": "3.4.1",
+   "evidence": [
+    "CSS custom props --tw-*",
+    "24 utility classes matched"
+   ]
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "category": "frontend",
+   "color": "#61dafb",
+   "confidence": 96,
+   "version": "18.3.1",
+   "evidence": [
+    "window.React",
+    "React DevTools hook",
+    "react-dom script"
+   ]
+  },
+  {
+   "id": "nextjs",
+   "name": "Next.js",
+   "category": "frontend",
+   "color": "#ffffff",
+   "confidence": 92,
+   "version": null,
+   "evidence": [
+    "window.__NEXT_DATA__",
+    "/_next/static/*",
+    "#__next root"
+   ]
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "category": "cms",
+   "color": "#95bf47",
+   "confidence": 91,
+   "version": null,
+   "evidence": [
+    "window.Shopify",
+    "cdn.shopify.com",
+    ".shopify-section"
+   ]
+  },
+  {
+   "id": "ga",
+   "name": "Google Analytics",
+   "category": "motion",
+   "color": "#f9ab00",
+   "confidence": 99,
+   "version": "G-7XK2QW9LMN",
+   "evidence": [
+    "window.gtag",
+    "Measurement ID G-7XK2QW9LMN"
+   ]
+  },
+  {
+   "id": "gsap",
+   "name": "GSAP",
+   "category": "motion",
+   "color": "#88ce02",
+   "confidence": 78,
+   "version": "3.12.5",
+   "evidence": [
+    "window.gsap",
+    "gsap.min.js"
+   ]
+  },
+  {
+   "id": "mui",
+   "name": "Material UI",
+   "category": "ui",
+   "color": "#007fff",
+   "confidence": 64,
+   "version": null,
+   "evidence": [
+    "MuiButton-root",
+    "emotion style tags"
+   ]
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "category": "motion",
+   "color": "#f38020",
+   "confidence": 60,
+   "version": null,
+   "evidence": [
+    "/cdn-cgi/ script"
+   ]
+  },
+  {
+   "id": "framer",
+   "name": "Framer Motion",
+   "category": "motion",
+   "color": "#0055ff",
+   "confidence": 55,
+   "version": null,
+   "evidence": [
+    "data-framer-name"
+   ]
+  },
+  {
+   "id": "woocommerce",
+   "name": "WooCommerce",
+   "category": "cms",
+   "color": "#96588a",
+   "confidence": 42,
+   "version": null,
+   "evidence": [
+    "woocommerce-* classes"
+   ]
+  }
+ ],
+ "techMeta": {
+  "elapsed": 41,
+  "scanned": {
+   "scripts": 38,
+   "stylesheets": 12,
+   "classes": 1840
+  },
+  "available": true
+ },
+ "design": {
+  "scanned": {
+   "elements": 1842,
+   "textNodes": 612,
+   "candidates": 2450
+  },
+  "elapsed": 38,
+  "palette": [
+   {
+    "hex": "#0B1020",
+    "rgb": [
+     11,
+     16,
+     32
+    ],
+    "alpha": 1,
+    "weight": 820000,
+    "share": 62.4,
+    "shareType": "bg",
+    "bgShare": 62.4,
+    "textShare": 0,
+    "coverage": 62.4,
+    "usage": 96,
+    "saturated": false,
+    "lum": 0.01,
+    "roles": [
+     "bg"
+    ]
+   },
+   {
+    "hex": "#FFFFFF",
+    "rgb": [
+     255,
+     255,
+     255
+    ],
+    "alpha": 1,
+    "weight": 260000,
+    "share": 71.2,
+    "shareType": "text",
+    "bgShare": 4.1,
+    "textShare": 71.2,
+    "coverage": 19.8,
+    "usage": 418,
+    "saturated": false,
+    "lum": 1,
+    "roles": [
+     "bg",
+     "text"
+    ]
+   },
+   {
+    "hex": "#151D2E",
+    "rgb": [
+     21,
+     29,
+     46
+    ],
+    "alpha": 1,
+    "weight": 180000,
+    "share": 22.6,
+    "shareType": "bg",
+    "bgShare": 22.6,
+    "textShare": 0,
+    "coverage": 13.7,
+    "usage": 74,
+    "saturated": false,
+    "lum": 0.02,
+    "roles": [
+     "bg"
+    ]
+   },
+   {
+    "hex": "#B6C0D8",
+    "rgb": [
+     182,
+     192,
+     216
+    ],
+    "alpha": 1,
+    "weight": 98000,
+    "share": 24.8,
+    "shareType": "text",
+    "bgShare": 0,
+    "textShare": 24.8,
+    "coverage": 7.4,
+    "usage": 212,
+    "saturated": false,
+    "lum": 0.53,
+    "roles": [
+     "text"
+    ]
+   },
+   {
+    "hex": "#7C5CFF",
+    "rgb": [
+     124,
+     92,
+     255
+    ],
+    "alpha": 1,
+    "weight": 62000,
+    "share": 18.3,
+    "shareType": "bg",
+    "bgShare": 18.3,
+    "textShare": 1.2,
+    "coverage": 4.7,
+    "usage": 38,
+    "saturated": true,
+    "lum": 0.23,
+    "roles": [
+     "bg",
+     "text"
+    ]
+   },
+   {
+    "hex": "#22D3EE",
+    "rgb": [
+     34,
+     211,
+     238
+    ],
+    "alpha": 1,
+    "weight": 21000,
+    "share": 4.1,
+    "shareType": "bg",
+    "bgShare": 4.1,
+    "textShare": 0.6,
+    "coverage": 1.6,
+    "usage": 19,
+    "saturated": true,
+    "lum": 0.55,
+    "roles": [
+     "bg",
+     "text"
+    ]
+   },
+   {
+    "hex": "#F59E0B",
+    "rgb": [
+     245,
+     158,
+     11
+    ],
+    "alpha": 1,
+    "weight": 9000,
+    "share": 1.2,
+    "shareType": "bg",
+    "bgShare": 1.2,
+    "textShare": 0.8,
+    "coverage": 0.7,
+    "usage": 11,
+    "saturated": true,
+    "lum": 0.42,
+    "roles": [
+     "bg",
+     "text"
+    ]
+   },
+   {
+    "hex": "#EF4444",
+    "rgb": [
+     239,
+     68,
+     68
+    ],
+    "alpha": 1,
+    "weight": 5200,
+    "share": 0.8,
+    "shareType": "bg",
+    "bgShare": 0.8,
+    "textShare": 0.4,
+    "coverage": 0.4,
+    "usage": 7,
+    "saturated": true,
+    "lum": 0.25,
+    "roles": [
+     "bg",
+     "text"
+    ]
+   }
+  ],
+  "contrast": {
+   "text": "#FFFFFF",
+   "bg": "#0B1020",
+   "ratio": 18.9,
+   "aa": true,
+   "aaa": true,
+   "aaLarge": true
+  },
+  "typography": {
+   "families": [
+    {
+     "family": "Inter",
+     "weight": 1820,
+     "usage": 498
+    },
+    {
+     "family": "IBM Plex Sans Arabic",
+     "weight": 760,
+     "usage": 96
+    },
+    {
+     "family": "system-ui",
+     "weight": 40,
+     "usage": 18
+    }
+   ],
+   "loadedFonts": [
+    {
+     "family": "Inter",
+     "weight": "400",
+     "style": "normal",
+     "status": "loaded"
+    },
+    {
+     "family": "Inter",
+     "weight": "600",
+     "style": "normal",
+     "status": "loaded"
+    },
+    {
+     "family": "Inter",
+     "weight": "800",
+     "style": "normal",
+     "status": "loaded"
+    },
+    {
+     "family": "IBM Plex Sans Arabic",
+     "weight": "400",
+     "style": "normal",
+     "status": "loaded"
+    }
+   ],
+   "scale": [
+    {
+     "tag": "H1",
+     "size": "56px",
+     "weight": "800",
+     "lineHeight": "64px",
+     "count": 1
+    },
+    {
+     "tag": "H2",
+     "size": "40px",
+     "weight": "700",
+     "lineHeight": "48px",
+     "count": 6
+    },
+    {
+     "tag": "H3",
+     "size": "28px",
+     "weight": "600",
+     "lineHeight": "36px",
+     "count": 14
+    },
+    {
+     "tag": "H4",
+     "size": "22px",
+     "weight": "600",
+     "lineHeight": "30px",
+     "count": 9
+    }
+   ],
+   "body": {
+    "size": "16px",
+    "weight": "400",
+    "family": "Inter"
+   },
+   "sizes": [
+    "13px",
+    "14px",
+    "16px",
+    "18px",
+    "22px",
+    "28px",
+    "40px",
+    "56px"
+   ]
+  },
+  "layout": {
+   "dominant": "flex",
+   "counts": {
+    "flex": 412,
+    "grid": 86,
+    "block": 1180,
+    "inline": 150,
+    "other": 14
+   },
+   "flexPct": 58,
+   "gridPct": 12,
+   "radii": [
+    {
+     "value": "12px",
+     "count": 164
+    },
+    {
+     "value": "8px",
+     "count": 121
+    },
+    {
+     "value": "16px",
+     "count": 73
+    },
+    {
+     "value": "9999px",
+     "count": 58
+    },
+    {
+     "value": "24px",
+     "count": 12
+    }
+   ],
+   "shadows": [
+    {
+     "value": "rgba(0, 0, 0, 0.35) 0px 18px 40px 0px",
+     "count": 46
+    },
+    {
+     "value": "rgba(124, 92, 255, 0.35) 0px 8px 24px 0px",
+     "count": 21
+    }
+   ],
+   "containers": [
+    {
+     "value": "1280px",
+     "count": 18
+    },
+    {
+     "value": "960px",
+     "count": 7
+    }
+   ],
+   "gridColumns": "3 columns"
+  }
+ },
+ "designError": null,
+ "inspectorActive": false
+};
+  window.chrome = {
+    runtime: { id: 'preview', lastError: null },
+    storage: { local: { get: function (k, cb) { cb({ dsl_theme: 'dark' }); }, set: function () {} } },
+    tabs: {
+      query: function (q, cb) { cb([{ id: 1, url: 'https://demo-store.example/ar', title: 'متجر نون — أزياء وإلكترونيات', favIconUrl: '' }]); },
+      sendMessage: function (id, msg, cb) {
+        if (msg && msg.type === 'DSLENS_SCAN') { setTimeout(function () { cb({ ok: true, data: PREVIEW_DATA }); }, 500); return; }
+        if (msg && msg.type === 'DSLENS_INSPECTOR') { cb({ ok: true, active: msg.action === 'toggle' ? true : false }); return; }
+        cb({ ok: true });
+      }
+    },
+    scripting: { executeScript: function () { return Promise.resolve([{ result: true }]); }, insertCSS: function () { return Promise.resolve(); } }
+  };
+  </script>
+  <script src="popup.js"></script>
+</body>
+</html>

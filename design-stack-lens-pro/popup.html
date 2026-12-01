@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design &amp; Stack Lens Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body data-theme="dark">
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="10.5" cy="10.5" r="6.2"></circle>
+          <path d="M15.4 15.4 21 21"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Design &amp; Stack Lens <span>Pro</span></h1>
+        <p>تحليل الهوية البصرية والحزمة التقنية</p>
+      </div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل المظهر">
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+      </svg>
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- =========================== PAGE BAR =========================== -->
+  <div class="pagebar">
+    <div class="favicon-wrap">
+      <img id="favicon" alt="" src="icons/icon32.png">
+    </div>
+    <div class="page-meta">
+      <div class="page-title" id="pageTitle">جارٍ قراءة الصفحة…</div>
+      <div class="page-host" id="pageHost">—</div>
+    </div>
+    <button id="rescanBtn" class="icon-btn small" title="إعادة التحليل" aria-label="إعادة التحليل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
+        <path d="M21 3.5V9h-5.5"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ============================= TABS ============================= -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="stack" role="tab">
+      <span class="tab-ico">◈</span><span>التقنيات</span>
+      <em class="tab-badge" id="badgeStack">0</em>
+    </button>
+    <button class="tab" data-tab="colors" role="tab">
+      <span class="tab-ico">◐</span><span>الألوان</span>
+      <em class="tab-badge" id="badgeColors">0</em>
+    </button>
+    <button class="tab" data-tab="type" role="tab">
+      <span class="tab-ico">Aa</span><span>الخطوط</span>
+    </button>
+    <button class="tab" data-tab="inspect" role="tab">
+      <span class="tab-ico">✛</span><span>الفحص</span>
+    </button>
+  </nav>
+
+  <!-- ============================= MAIN ============================= -->
+  <main id="main">
+
+    <!-- ------------------------- loading ------------------------- -->
+    <div id="loading" class="state">
+      <div class="spinner"></div>
+      <p class="state-title">جارٍ فحص الصفحة…</p>
+      <p class="state-sub">قراءة الأنماط المحسوبة، الألوان، الخطوط، وبصمات المكتبات</p>
+    </div>
+
+    <!-- -------------------------- error -------------------------- -->
+    <div id="error" class="state hidden">
+      <div class="state-emoji">⚠️</div>
+      <p class="state-title" id="errorTitle">تعذّر تحليل هذه الصفحة</p>
+      <p class="state-sub" id="errorMsg"></p>
+      <button id="retryBtn" class="btn ghost small-btn">إعادة المحاولة</button>
+    </div>
+
+    <!-- ========================= STACK ========================= -->
+    <section id="panel-stack" class="panel active">
+      <div class="summary" id="stackSummary"></div>
+      <div id="techList" class="tech-list"></div>
+      <div id="techEmpty" class="empty hidden">
+        <span>لا توجد بصمات تقنية واضحة</span>
+        <small>قد يكون الموقع مبنياً بـ HTML/CSS خالص أو محمياً عبر Proxy.</small>
+      </div>
+      <div class="hint-box">
+        <b>كيف يعمل الكشف؟</b>
+        <span>يفحص المحرك كائنات <code>window</code> العالمية في سياق الصفحة الرئيسي، روابط السكربتات، وسوم <code>meta</code>، وأنماط الكلاسات.</span>
+      </div>
+    </section>
+
+    <!-- ========================= COLORS ========================= -->
+    <section id="panel-colors" class="panel">
+      <div class="card contrast-card" id="contrastCard"></div>
+
+      <div class="section-head">
+        <h2>لوحة الألوان الذكية</h2>
+        <span class="muted" id="paletteMeta"></span>
+      </div>
+      <div id="paletteGrid" class="palette-grid"></div>
+
+      <div class="section-head">
+        <h2>تصدير فوري</h2>
+      </div>
+      <div class="btn-row">
+        <button id="exportCss" class="btn primary">
+          <span>⬇</span> CSS Variables
+        </button>
+        <button id="exportTailwind" class="btn">
+          <span>⬇</span> Tailwind Config
+        </button>
+      </div>
+      <p class="micro">يُصدَّر ملف جاهز للاستخدام بناءً على الألوان والخطوط والحواف المكتشفة فعلياً.</p>
+    </section>
+
+    <!-- ======================== TYPOGRAPHY ====================== -->
+    <section id="panel-type" class="panel">
+      <div class="section-head">
+        <h2>الخطوط المحمّلة فعلياً</h2>
+        <span class="muted" id="fontsMeta"></span>
+      </div>
+      <div id="fontFamilies" class="chip-wrap"></div>
+
+      <div class="section-head">
+        <h2>سلم العناوين</h2>
+      </div>
+      <div id="typeScale" class="scale-list"></div>
+
+      <div class="section-head">
+        <h2>بصمة التخطيط</h2>
+      </div>
+      <div id="layoutFingerprint" class="fingerprint"></div>
+    </section>
+
+    <!-- ========================= INSPECT ======================== -->
+    <section id="panel-inspect" class="panel">
+      <div class="inspect-hero">
+        <div class="inspect-hero-top">
+          <div>
+            <h2>الفحص التفاعلي المباشر</h2>
+            <p>مرّر الماوس فوق أي عنصر داخل الصفحة لرؤية أبعاده وألوانه وخطه، وانقر لنسخ CSS.</p>
+          </div>
+        </div>
+        <button id="inspectToggle" class="btn primary wide" data-state="off">
+          <span class="dot-live"></span>
+          <span id="inspectLabel">تفعيل الفحص بالماوس</span>
+        </button>
+        <p class="micro center" id="inspectState">الحالة: متوقف</p>
+      </div>
+
+      <div class="steps">
+        <div class="step"><i>1</i><div><b>فعّل الوضع</b><span>يُحقن الـ overlay فوراً في الصفحة الحالية.</span></div></div>
+        <div class="step"><i>2</i><div><b>حرّك الماوس</b><span>إطار ملوّن + بطاقة تعرض المقاس، اللون، الخط، ونسبة التباين.</span></div></div>
+        <div class="step"><i>3</i><div><b>انقر للنسخ</b><span>تُنسخ خصائص CSS للعنصر إلى الحافظة مباشرة.</span></div></div>
+        <div class="step"><i>4</i><div><b>ESC للخروج</b><span>أو أوقفه من نفس الزر دون إعادة تحميل الصفحة.</span></div></div>
+      </div>
+
+      <div class="section-head">
+        <h2>أدوات مساعدة</h2>
+      </div>
+      <div class="btn-row">
+        <button id="copyReport" class="btn">نسخ التقرير JSON</button>
+        <button id="copyCss" class="btn ghost">نسخ CSS للعنصر الأخير</button>
+      </div>
+      <p class="micro" id="lastInspect">لم يتم فحص أي عنصر بعد.</p>
+    </section>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="pulse" id="statusDot"></span>
+      <span id="statusText">جاهز</span>
+    </div>
+    <div class="status-right" id="statusMeta">v1.0.0</div>
+  </footer>
+
+  <div id="toast" class="popup-toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
