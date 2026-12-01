@@ -9,6 +9,11 @@
   <style>
     html { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(900px 500px at 50% 0%, #161b2e, #05070d 70%); }
     body { border-radius: 16px; overflow: hidden; box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08); }
+    /* Responsive web preview; the installed extension keeps its native 420px popup. */
+    @media (max-width: 420px) {
+      :root { --w: min(420px, 100vw); }
+      body { height: min(600px, 100dvh); }
+    }
   </style>
 </head>
 <body data-theme="dark">
