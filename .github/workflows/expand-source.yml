@@ -15,11 +15,16 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Reassemble, validate, and extract archive
         shell: bash
         run: |
           set -euo pipefail
+          git show 22b841ca9a340e124f81b66772c5424b201b6084:.upload-parts/part-001.txt > /tmp/part-001.original
+          printf '%s' 'jjV9PZsF6Z6XBU4x09kz' >> /tmp/part-001.original
+          mv /tmp/part-001.original .upload-parts/part-001.txt
           test -f .upload-parts/part-001.txt
           test -f .upload-parts/part-009.txt
           cat .upload-parts/part-*.txt > /tmp/project.zip.b64
